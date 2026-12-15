@@ -1,0 +1,22 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "outputDirectory": "public",
+  "redirects": [
+    { "source": "/2/", "destination": "/", "permanent": true },
+    { "source": "/about/", "destination": "/info/", "permanent": true },
+    { "source": "/11/", "destination": "/trabajo/yuku/", "permanent": true },
+    { "source": "/ramplaxph/", "destination": "/trabajo/ramplax/", "permanent": true },
+    { "source": "/13/", "destination": "/trabajo/macarena/", "permanent": true },
+    { "source": "/andreaph/", "destination": "/trabajo/andrea/", "permanent": true },
+    { "source": "/14/", "destination": "/trabajo/pau-coworking/", "permanent": true },
+    { "source": "/10/", "destination": "/trabajo/pagina-internacional/", "permanent": true },
+    { "source": "/artdirection/", "destination": "/trabajo/estraperlo/", "permanent": true },
+    { "source": "/ia/", "destination": "/trabajo/art-of-the-title/", "permanent": true },
+    { "source": "/12/", "destination": "/trabajo/las-pepas/", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "(?<h>.*)\\.vercel\\.app" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/(img|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}
