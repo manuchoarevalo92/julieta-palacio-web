@@ -16,6 +16,7 @@ Portfolio de Julieta Palacio (Juli), fotógrafa y directora de arte en Madrid. P
 - Publicada en dirección provisoria: https://julieta-palacio-web.vercel.app (lleva `noindex` hasta estar en el dominio definitivo).
 - `julietapalacio.com` sigue en Readymag y no se toca hasta que Juli dé la web por terminada. Hoy el dominio sin `www` da error.
 - El proyecto de Vercel (`julieta-palacio-web`) y este repo están en las cuentas de Manuel Arévalo; Juli es colaboradora del repo. Cada push a `main` publica solo.
+- Las ramas que no son `main` generan una vista previa aparte en Vercel; la web publicada no cambia.
 - Si un push no publica, avisar a Manuel: el panel de Vercel lo ve él. No cambiar el autor de los commits para esquivar un bloqueo.
 
 ## Estructura
