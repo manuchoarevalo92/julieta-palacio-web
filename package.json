@@ -1,6 +1,0 @@
-{
-  "name": "julieta-palacio-web",
-  "private": true,
-  "type": "module",
-  "scripts": { "build": "node build/build.mjs" }
-}

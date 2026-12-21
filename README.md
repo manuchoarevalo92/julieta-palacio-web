@@ -1,13 +1,8 @@
 # Web de Julieta Palacio
 
-Sitio estático, sin framework. Español en `/`, inglés en `/en/`.
+Sitio estático. Inglés en `/`, español en `/es/`. Lo que hay en `public/` es exactamente lo que se ve online: no hay paso de build.
 
-- `src/data.mjs`: única fuente de textos y datos (proyectos, encargos, contacto). Lo que dice BORRADOR lo revisa Juli.
-- `src/style.css`, `src/app.js`: diseño y comportamiento.
-- `src/images.json`: medidas de cada foto. Lo genera `build/images.py` junto con las versiones de 800 y 1600 px en `public/img/`.
-- `build/build.mjs`: arma el HTML en `public/` (y una vista previa de un solo archivo en `preview/`).
-- `vercel.json`: redirecciones desde las direcciones de la web anterior y cabeceras.
-
-Para cambiar un texto: editar `src/data.mjs` y subir a `main`. Vercel ejecuta `npm run build` y publica.
-
-Mientras la web está en una dirección `*.vercel.app` lleva `noindex` por cabecera; desaparece sola en el dominio definitivo.
+- Cada cambio que se sube a `main` lo publica Vercel solo.
+- `vercel.json`: redirecciones desde las direcciones de la web anterior (Readymag) y cabeceras. En las direcciones `*.vercel.app` agrega `noindex`.
+- Dominio: `www.julietapalacio.com`. DNS y correo en IONOS; los registros de correo (MX, SPF, DMARC) no se tocan.
+- La versión anterior del diseño (15 dic 2026) está en el historial de git.

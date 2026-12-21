@@ -1,22 +1,145 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": true,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
   "outputDirectory": "public",
+  "cleanUrls": true,
   "redirects": [
-    { "source": "/2/", "destination": "/", "permanent": true },
-    { "source": "/about/", "destination": "/info/", "permanent": true },
-    { "source": "/11/", "destination": "/trabajo/yuku/", "permanent": true },
-    { "source": "/ramplaxph/", "destination": "/trabajo/ramplax/", "permanent": true },
-    { "source": "/13/", "destination": "/trabajo/macarena/", "permanent": true },
-    { "source": "/andreaph/", "destination": "/trabajo/andrea/", "permanent": true },
-    { "source": "/14/", "destination": "/trabajo/pau-coworking/", "permanent": true },
-    { "source": "/10/", "destination": "/trabajo/pagina-internacional/", "permanent": true },
-    { "source": "/artdirection/", "destination": "/trabajo/estraperlo/", "permanent": true },
-    { "source": "/ia/", "destination": "/trabajo/art-of-the-title/", "permanent": true },
-    { "source": "/12/", "destination": "/trabajo/las-pepas/", "permanent": true }
+    {
+      "source": "/2",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/2/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/11",
+      "destination": "/p-yuku",
+      "permanent": true
+    },
+    {
+      "source": "/11/",
+      "destination": "/p-yuku",
+      "permanent": true
+    },
+    {
+      "source": "/ramplaxph",
+      "destination": "/p-ramplax",
+      "permanent": true
+    },
+    {
+      "source": "/ramplaxph/",
+      "destination": "/p-ramplax",
+      "permanent": true
+    },
+    {
+      "source": "/13",
+      "destination": "/p-macarena",
+      "permanent": true
+    },
+    {
+      "source": "/13/",
+      "destination": "/p-macarena",
+      "permanent": true
+    },
+    {
+      "source": "/andreaph",
+      "destination": "/p-andrea",
+      "permanent": true
+    },
+    {
+      "source": "/andreaph/",
+      "destination": "/p-andrea",
+      "permanent": true
+    },
+    {
+      "source": "/14",
+      "destination": "/p-pau",
+      "permanent": true
+    },
+    {
+      "source": "/14/",
+      "destination": "/p-pau",
+      "permanent": true
+    },
+    {
+      "source": "/10",
+      "destination": "/p-pagina-internacional",
+      "permanent": true
+    },
+    {
+      "source": "/10/",
+      "destination": "/p-pagina-internacional",
+      "permanent": true
+    },
+    {
+      "source": "/12",
+      "destination": "/p-las-pepas",
+      "permanent": true
+    },
+    {
+      "source": "/12/",
+      "destination": "/p-las-pepas",
+      "permanent": true
+    },
+    {
+      "source": "/artdirection",
+      "destination": "/work",
+      "permanent": false
+    },
+    {
+      "source": "/artdirection/",
+      "destination": "/work",
+      "permanent": false
+    },
+    {
+      "source": "/ia",
+      "destination": "/work",
+      "permanent": false
+    },
+    {
+      "source": "/ia/",
+      "destination": "/work",
+      "permanent": false
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "has": [{ "type": "host", "value": "(?<h>.*)\\.vercel\\.app" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
-    { "source": "/(img|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<h>.*)\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
   ]
 }
