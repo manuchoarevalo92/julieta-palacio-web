@@ -11,8 +11,8 @@ Portfolio de Julieta Palacio (Juli), fotógrafa en Madrid. Versión nueva: 21 de
 
 ## Estructura
 
-- `public/` es exactamente lo que se ve online. No hay paso de build. Inglés en `/`, español en `/es/`.
-- Las páginas usan direcciones absolutas y sin `.html` (`/work`, `/es/trabajos`).
+- `public/` es exactamente lo que se ve online. No hay paso de build. Español en `/`, inglés en `/en/`.
+- Las páginas usan direcciones absolutas y sin `.html` (`/trabajos`, `/en/work`).
 - `vercel.json`: redirecciones desde la web anterior de Readymag, cabeceras y `noindex` solo para `*.vercel.app`.
 - El borrador donde Juli revisa los cambios es un artifact de Claude ("Julieta Palacio, photographer in Madrid"). Se sube acá cuando ella dice que sí.
 

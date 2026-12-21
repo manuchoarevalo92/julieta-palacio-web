@@ -88,23 +88,143 @@
     },
     {
       "source": "/artdirection",
-      "destination": "/work",
+      "destination": "/trabajos",
       "permanent": false
     },
     {
       "source": "/artdirection/",
-      "destination": "/work",
+      "destination": "/trabajos",
       "permanent": false
     },
     {
       "source": "/ia",
-      "destination": "/work",
+      "destination": "/trabajos",
       "permanent": false
     },
     {
       "source": "/ia/",
-      "destination": "/work",
+      "destination": "/trabajos",
       "permanent": false
+    },
+    {
+      "source": "/work",
+      "destination": "/en/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/",
+      "destination": "/en/work",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/en/about",
+      "permanent": true
+    },
+    {
+      "source": "/about/",
+      "destination": "/en/about",
+      "permanent": true
+    },
+    {
+      "source": "/es",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/es/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-andrea",
+      "destination": "/p-andrea",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-andrea/",
+      "destination": "/p-andrea",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-las-pepas",
+      "destination": "/p-las-pepas",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-las-pepas/",
+      "destination": "/p-las-pepas",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-macarena",
+      "destination": "/p-macarena",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-macarena/",
+      "destination": "/p-macarena",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-pagina-internacional",
+      "destination": "/p-pagina-internacional",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-pagina-internacional/",
+      "destination": "/p-pagina-internacional",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-pau",
+      "destination": "/p-pau",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-pau/",
+      "destination": "/p-pau",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-ramplax",
+      "destination": "/p-ramplax",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-ramplax/",
+      "destination": "/p-ramplax",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-yuku",
+      "destination": "/p-yuku",
+      "permanent": true
+    },
+    {
+      "source": "/es/p-yuku/",
+      "destination": "/p-yuku",
+      "permanent": true
+    },
+    {
+      "source": "/es/trabajos",
+      "destination": "/trabajos",
+      "permanent": true
+    },
+    {
+      "source": "/es/trabajos/",
+      "destination": "/trabajos",
+      "permanent": true
+    },
+    {
+      "source": "/es/sobre-mi",
+      "destination": "/sobre-mi",
+      "permanent": true
+    },
+    {
+      "source": "/es/sobre-mi/",
+      "destination": "/sobre-mi",
+      "permanent": true
     }
   ],
   "headers": [

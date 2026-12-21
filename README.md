@@ -1,6 +1,6 @@
 # Web de Julieta Palacio
 
-Sitio estático. Inglés en `/`, español en `/es/`. Lo que hay en `public/` es exactamente lo que se ve online: no hay paso de build.
+Sitio estático. Español en `/`, inglés en `/en/`. Lo que hay en `public/` es exactamente lo que se ve online: no hay paso de build.
 
 - Cada cambio que se sube a `main` lo publica Vercel solo.
 - `vercel.json`: redirecciones desde las direcciones de la web anterior (Readymag) y cabeceras. En las direcciones `*.vercel.app` agrega `noindex`.
