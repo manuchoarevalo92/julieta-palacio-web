@@ -306,3 +306,8 @@ h1,h2{text-wrap:balance}
 
 /* phones: in-app browsers (Instagram, WhatsApp) cover the bottom of the screen, so the cover stops short of it and the words sit higher */
 @media(max-width:720px){.hero{height:88svh;min-height:460px}.hero .cap{bottom:calc(var(--m)*2.4 + env(safe-area-inset-bottom,0px))}}
+
+/* submenu: no box, just the three words under Trabajos, in the same colour as the menu */
+.sub{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-radius:0;padding:10px 24px 12px 14px;color:#fff;mix-blend-mode:difference}
+.hd.top + .sub{color:#0d0c0a;mix-blend-mode:normal;font-weight:500}
+.sub a,.hd.top + .sub a{opacity:.62}.sub a:hover,.sub a:focus-visible,.sub a.on,.hd.top + .sub a:hover{opacity:1}
