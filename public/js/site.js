@@ -85,75 +85,10 @@ if (heroEl) {
   addEventListener('scroll', onTop, { passive: true }); onTop();
 }
 
-/* work index: the photo follows the name under the pointer and leafs through that project; on touch it moves down the list by itself */
-const ix = d.querySelector('.ix');
-if (ix) {
-  const ol = ix.querySelector('ol'), box = ix.querySelector('figure div'), lis = [...ol.children];
-  const dir = '/img/', made = new Map();
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = null, k = 0, timer = 0;
-  const photo = p => {
-    if (!made.has(p)) {
-      const [n, w] = p.split(':'), im = new Image();
-      im.alt = '';
-      if (w) { im.sizes = '(max-width:720px) 92vw, 46vw'; im.srcset = dir + n + '.jpg 800w, ' + dir + n + '-l.jpg ' + w + 'w'; }
-      im.src = dir + n + '.jpg';
-      box.append(im); made.set(p, im);
-    }
-    return made.get(p);
-  };
-  const at = n => { const set = cur.dataset.p.split(' '); return photo(set[n % set.length]); };
-  const paint = () => {
-    const im = at(k), put = () => { if (at(k) === im) made.forEach(x => x.classList.toggle('on', x === im)); };
-    im.decode().then(put, put);
-    at(k + 1);
-  };
-  const pick = li => { cur = li; k = 0; lis.forEach(x => x.classList.toggle('on', x === li)); paint(); };
-  const seen = () => lis.filter(x => !x.classList.contains('hide'));
-  const shown = () => ix.offsetParent !== null;
-  const start = () => {
-    if (!shown()) return;
-    if (!cur || cur.classList.contains('hide')) pick(seen()[0]);
-    if (fine) lis.forEach(li => photo(li.dataset.p.split(' ')[0]));
-  };
-  wk.addEventListener('click', e => { if (e.target.closest('[data-f]')) start(); });
-  d.querySelectorAll('.sub a').forEach(a => a.addEventListener('click', start));
-  addEventListener('hashchange', start);
-  if (fine) {
-    const off = () => { clearInterval(timer); ol.classList.remove('live'); };
-    lis.forEach(li => {
-      const on = () => { clearInterval(timer); ol.classList.add('live'); if (cur !== li) pick(li); if (!calm) timer = setInterval(() => { k++; paint(); }, 1300); };
-      li.addEventListener('pointerenter', on); li.addEventListener('focusin', on);
-    });
-    ol.addEventListener('pointerleave', off); ol.addEventListener('focusout', off);
-  } else if (!calm) {
-    ol.classList.add('live');
-    setInterval(() => { if (shown() && !d.hidden && cur) { const v = seen(); pick(v[(v.indexOf(cur) + 1) % v.length]); } }, 2400);
-  }
-  start();
-}
-
-/* contact: writes the WhatsApp message as the fields change */
-const form = d.querySelector('.con form');
-if (form) {
-  const send = form.querySelector('.send');
-  const write = () => {
-    const lines = [...form.querySelectorAll('[data-l]')].filter(f => f.value.trim()).map(f => f.dataset.l + ': ' + f.value.trim());
-    send.href = 'https://wa.me/34690831998?text=' + encodeURIComponent([form.dataset.hi, ...lines].join('\n'));
-  };
-  ['input', 'change'].forEach(t => form.addEventListener(t, write));
-  form.addEventListener('submit', e => { e.preventDefault(); send.click(); });
-  write();
-}
-
-/* project: a strip that runs sideways, by wheel, drag, touch, arrow keys or the slider */
-const pv = d.querySelector('.pv');
-if (pv) {
-  const st = pv.querySelector('.stage'), figs = [...st.querySelectorAll('figure')], bar = pv.querySelector('.sl input');
-  const ct = pv.querySelector('.ct b'), next = pv.dataset.next, prev = pv.dataset.prev, thumbs = d.querySelector('.thumbs');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const max = () => st.scrollWidth - st.clientWidth, mid = f => f.offsetLeft + f.offsetWidth / 2 - st.clientWidth / 2;
-  let i = -1, pos = 0, goal = 0, raf = 0, last = 0;
+/* a row that runs sideways: eased scrolling and mouse drag, shared by the category pages and the projects */
+const glide = (st, host) => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, max = () => st.scrollWidth - st.clientWidth;
+  let pos = 0, goal = 0, raf = 0, last = 0, grab = null, slid = false;
   const halt = () => { cancelAnimationFrame(raf); raf = 0; };
   const step = t => {
     pos += (goal - pos) * (1 - Math.exp(-Math.min(50, Math.max(1, t - last)) / 110)); last = t;
@@ -165,6 +100,145 @@ if (pv) {
     if (calm || !fine) { st.scrollTo({ left: goal, behavior: calm ? 'auto' : 'smooth' }); return; }
     if (!raf) { pos = st.scrollLeft; last = performance.now(); raf = requestAnimationFrame(step); }
   };
+  const enter = list => { if (!calm) list.slice(0, 4).forEach((f, k) => f.animate([{ transform: 'translateX(' + (9 + k * 5) + 'vw)' }, { transform: 'none' }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.1,1)' })); };
+  st.addEventListener('dragstart', e => e.preventDefault());
+  st.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { halt(); grab = { x: e.clientX, s: st.scrollLeft, px: e.clientX, t: e.timeStamp, v: 0 }; slid = false; } });
+  addEventListener('pointermove', e => {
+    if (!grab) return;
+    if (!slid && Math.abs(e.clientX - grab.x) < 5) return;
+    slid = true; st.classList.add('drag'); host.classList.add('moved');
+    const dt = Math.max(1, e.timeStamp - grab.t);
+    grab.v = grab.v * .6 + (e.clientX - grab.px) / dt * .4; grab.px = e.clientX; grab.t = e.timeStamp;
+    st.scrollLeft = grab.s - (e.clientX - grab.x);
+  });
+  const drop = e => { if (!grab) return; const v = e.timeStamp - grab.t < 80 ? grab.v : 0; grab = null; st.classList.remove('drag'); if (slid && Math.abs(v) > .05) to(st.scrollLeft - v * 260); };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  return { to, halt, max, enter, at: () => raf ? goal : st.scrollLeft, dragged: () => { const s = slid; slid = false; return s; }, px: e => e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1) };
+};
+
+/* a category: the names stay on the left, every photograph runs beside them */
+/* click a photograph to see it large, with arrows, keys or swipe to move, Esc or Cerrar to go back */
+const LB = (() => {
+  const en = d.documentElement.lang === 'en';
+  const el = d.createElement('div'); el.className = 'lb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<span class="n"></span><button class="x">' + (en ? 'Close' : 'Cerrar') + '</button><button class="pr" aria-label="' + (en ? 'Previous' : 'Anterior') + '"><span>←</span></button><figure><img alt=""><figcaption></figcaption></figure><button class="nx" aria-label="' + (en ? 'Next' : 'Siguiente') + '"><span>→</span></button>';
+  d.body.appendChild(el);
+  const img = el.querySelector('img'), cap = el.querySelector('figcaption'), num = el.querySelector('.n');
+  let list = [], k = 0, label = () => '', done = null, back = null;
+  const big = f => { const i = f.querySelector('img'), s = (i.getAttribute('srcset') || '').split(',').map(x => x.trim().split(/\s+/)[0]).filter(Boolean); return s[s.length - 1] || i.currentSrc || i.src; };
+  const show = n => {
+    k = (n + list.length) % list.length; const f = list[k], i = f.querySelector('img');
+    img.src = i.currentSrc || i.src; img.alt = i.alt; const b = big(f); if (b !== img.src) { const p = new Image(); p.onload = () => { if (list[k] === f) img.src = b; }; p.src = b; }
+    cap.textContent = label(f); num.textContent = (k + 1) + ' / ' + list.length;
+    [k + 1, k - 1].forEach(j => { const g = list[(j + list.length) % list.length]; if (g) new Image().src = big(g); });
+  };
+  const close = () => { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); d.documentElement.style.overflow = ''; if (done) done(k); if (back) back.focus({ preventScroll: true }); };
+  const open = (figs, n, lab, cb) => { list = figs; label = lab || (() => ''); done = cb; back = d.activeElement; show(n); el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); d.documentElement.style.overflow = 'hidden'; el.querySelector('.x').focus({ preventScroll: true }); };
+  el.querySelector('.x').addEventListener('click', close);
+  el.querySelector('.pr').addEventListener('click', () => show(k - 1));
+  el.querySelector('.nx').addEventListener('click', () => show(k + 1));
+  el.addEventListener('click', e => { if (e.target === el) close(); });
+  addEventListener('keydown', e => {
+    if (!el.classList.contains('open')) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(k + 1); else if (e.key === 'ArrowLeft') show(k - 1); else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  let tx = 0, ty = 0;
+  el.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(k + (dx < 0 ? 1 : -1)); else if (dy > 90) close(); }, { passive: true });
+  el.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+  return { open, on: () => el.classList.contains('open') };
+})();
+
+/* travel: every trip in a grid of columns, each photograph at its own shape; a click opens it large */
+const vj = d.querySelector('.vj');
+if (vj) {
+  const list = [...vj.querySelectorAll('figure')];
+  let cols = 0;
+  const lay = () => {
+    const n = innerWidth <= 720 ? 2 : 3; if (n === cols) return; cols = n;
+    vj.style.setProperty('--c', n); vj.textContent = '';
+    const cs = Array.from({ length: n }, () => vj.appendChild(Object.assign(d.createElement('div'), { className: 'col' }))), hs = cs.map(() => 0);
+    list.forEach(f => { const j = hs.indexOf(Math.min(...hs)); cs[j].appendChild(f); hs[j] += 1 / (parseFloat(f.style.getPropertyValue('--r')) || 1) + .12; });
+  };
+  lay(); addEventListener('resize', lay);
+  vj.addEventListener('click', e => { const f = e.target.closest('figure'); if (f) LB.open(list, list.indexOf(f), f => f.querySelector('figcaption').textContent); });
+}
+
+const gal = d.querySelector('.gal');
+if (gal) {
+  const all = [...gal.querySelectorAll('figure')], lis = [...wk.querySelectorAll('.ix li')], bar = wk.querySelector('.inf input');
+  const info = wk.querySelector('.inf p'), ct = wk.querySelector('.inf .ct'), g = glide(gal, wk);
+  let figs = [], i = -1, now = '', restT = 0;
+  const pad = () => parseFloat(getComputedStyle(gal).paddingLeft), x = f => f.offsetLeft - pad();
+  const mark = n => {
+    if (n === i) return;
+    i = n; const p = figs[n].dataset.in, set = figs.filter(f => f.dataset.in === p);
+    ct.textContent = set.indexOf(figs[n]) + 1 + ' / ' + set.length;
+    lis.forEach(l => { const a = l.firstChild, on = a.getAttribute('href') === p; l.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'true'); info.textContent = a.querySelector('span').textContent; } else a.removeAttribute('aria-current'); });
+    bar.setAttribute('aria-valuetext', lis.find(l => l.classList.contains('on')).querySelector('b').textContent + ', ' + ct.textContent);
+    figs.slice(Math.max(0, n - 1), n + 5).forEach(f => { f.firstChild.loading = 'eager'; });
+  };
+  const sync = () => {
+    if (!figs.length || !gal.clientWidth) return;
+    const s = gal.scrollLeft, m = g.max(), p = m > 0 ? Math.min(1, s / m) : 0;
+    let n = 0;
+    if (p > .995) n = figs.length - 1;
+    else if (gal.clientWidth < figs[0].offsetWidth * 1.7) figs.forEach((f, k) => { if (Math.abs(x(f) - s) < Math.abs(x(figs[n]) - s)) n = k; });
+    else figs.forEach((f, k) => { if (x(f) <= s + p * gal.clientWidth + 1) n = k; });
+    mark(n);
+    if (!gal.classList.contains('free')) bar.value = p * 1000;
+    bar.style.setProperty('--p', p * 100 + '%');
+  };
+  const go = n => { wk.classList.add('moved'); g.to(x(figs[Math.max(0, Math.min(figs.length - 1, n))])); };
+  /* setF has already hidden the other categories */
+  const open = () => {
+    if (wk.dataset.now === now) return;
+    now = wk.dataset.now; if (now === 'all') return;
+    g.halt(); figs = all.filter(f => !f.classList.contains('hide')); i = -1; scrollTo(0, 0);
+    gal.classList.add('free'); gal.scrollLeft = 0; gal.classList.remove('free'); sync(); g.enter(figs);
+  };
+  new MutationObserver(open).observe(wk, { attributes: true, attributeFilter: ['data-now'] });
+  open();
+  gal.addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', () => { if (i >= 0 && now !== 'all') { g.halt(); gal.scrollLeft = Math.min(gal.scrollLeft, g.max()); sync(); } });
+  lis.forEach(l => l.firstChild.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); go(figs.findIndex(f => f.dataset.in === l.firstChild.getAttribute('href')));
+  }));
+  gal.addEventListener('click', e => {
+    if (g.dragged()) return;
+    const k = figs.indexOf(e.target.closest('figure')); if (k < 0) return;
+    const name = f => { const c = f.querySelector('figcaption'); if (c) return c.textContent; const l = lis.find(l => l.firstChild.getAttribute('href') === f.dataset.in); return l ? l.querySelector('b').textContent : ''; };
+    LB.open(figs, k, name, n => { if (n !== k) go(n); });
+  });
+  /* the wheel moves the photographs; past the last one, after a pause, it moves the page */
+  addEventListener('wheel', e => {
+    if (LB.on() || !figs.length) return;
+    if (now === 'all' || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { if (e.deltaX) { g.halt(); wk.classList.add('moved'); } return; }
+    const y = g.px(e), end = y > 0 ? g.at() >= g.max() - 1 : g.at() <= 1;
+    if (scrollY > 1 || (end && (y < 0 || e.timeStamp - restT > 260))) return;
+    e.preventDefault(); restT = e.timeStamp;
+    if (!end) { wk.classList.add('moved'); g.to(g.at() + y); }
+  }, { passive: false });
+  bar.addEventListener('input', () => { g.halt(); wk.classList.add('moved'); gal.classList.add('free'); gal.scrollLeft = bar.value / 1000 * g.max(); });
+  bar.addEventListener('change', () => { gal.classList.remove('free'); sync(); });
+  d.addEventListener('keydown', e => {
+    const s = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!s || now === 'all' || !figs.length || e.altKey || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    const s0 = g.at(); let k = 0; figs.forEach((f, n) => { if (x(f) <= s0 + 2) k = n; });
+    go(s > 0 ? k + 1 : x(figs[k]) < s0 - 2 ? k : k - 1);
+  });
+}
+
+/* project: a strip that runs sideways, by wheel, drag, touch, arrow keys or the slider */
+const pv = d.querySelector('.pv');
+if (pv) {
+  const st = pv.querySelector('.stage'), figs = [...st.querySelectorAll('figure')], bar = pv.querySelector('.sl input');
+  const ct = pv.querySelector('.ct b'), next = pv.dataset.next, prev = pv.dataset.prev, thumbs = d.querySelector('.thumbs');
+  const { to, halt, max, enter, at, dragged, px } = glide(st, pv), mid = f => f.offsetLeft + f.offsetWidth / 2 - st.clientWidth / 2;
+  let i = -1;
   const mark = n => {
     if (n === i) return;
     i = n; ct.textContent = i + 1; bar.setAttribute('aria-valuetext', i + 1 + ' / ' + figs.length);
@@ -190,34 +264,22 @@ if (pv) {
   st.addEventListener('scroll', sync, { passive: true });
   addEventListener('resize', () => jump(i));
   /* on arrival the row slides in from the right, so it reads as a strip */
-  if (!first && !calm) [...st.children].slice(0, 4).forEach((f, k) => f.animate([{ transform: 'translateX(' + (9 + k * 5) + 'vw)' }, { transform: 'none' }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.1,1)' }));
+  if (!first) enter([...st.children]);
 
   pv.addEventListener('wheel', e => {
     if (e.ctrlKey) return;
     pv.classList.add('moved');
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { halt(); return; }
     e.preventDefault();
-    to((raf ? goal : st.scrollLeft) + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1));
+    to(at() + px(e));
   }, { passive: false });
 
-  let grab = null, slid = false;
-  st.addEventListener('dragstart', e => e.preventDefault());
-  st.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { halt(); grab = { x: e.clientX, s: st.scrollLeft, px: e.clientX, t: e.timeStamp, v: 0 }; slid = false; } });
-  addEventListener('pointermove', e => {
-    if (!grab) return;
-    if (!slid && Math.abs(e.clientX - grab.x) < 5) return;
-    slid = true; st.classList.add('drag'); pv.classList.add('moved');
-    const dt = Math.max(1, e.timeStamp - grab.t);
-    grab.v = grab.v * .6 + (e.clientX - grab.px) / dt * .4; grab.px = e.clientX; grab.t = e.timeStamp;
-    st.scrollLeft = grab.s - (e.clientX - grab.x);
-  });
-  const drop = e => { if (!grab) return; const v = e.timeStamp - grab.t < 80 ? grab.v : 0; grab = null; st.classList.remove('drag'); if (slid && Math.abs(v) > .05) to(st.scrollLeft - v * 260); };
-  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   st.addEventListener('click', e => {
-    if (slid) { e.preventDefault(); slid = false; return; }
+    if (dragged()) { e.preventDefault(); return; }
     if (e.target.closest('.end')) return;
     const k = figs.indexOf(e.target.closest('figure'));
-    if (k >= 0) go(k === i ? i + 1 : k); else go(i + (e.clientX < innerWidth / 2 ? -1 : 1));
+    if (k >= 0) { const t = pv.querySelector('.bar h1'); LB.open(figs, k, f => { const c = f.querySelector('figcaption'); return c ? c.textContent : t ? t.textContent : ''; }, n => { if (n !== i) jump(n); }); }
+    else go(i + (e.clientX < innerWidth / 2 ? -1 : 1));
   });
 
   bar.addEventListener('input', () => { halt(); pv.classList.add('moved'); st.classList.add('free'); st.scrollLeft = bar.value / 1000 * max(); });
