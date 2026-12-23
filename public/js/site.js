@@ -171,10 +171,12 @@ if (gal) {
   const info = wk.querySelector('.inf p'), ct = wk.querySelector('.inf .ct'), g = glide(gal, wk);
   let figs = [], i = -1, now = '', restT = 0;
   const pad = () => parseFloat(getComputedStyle(gal).paddingLeft), x = f => f.offsetLeft - pad();
-  const mark = n => {
-    if (n === i) return;
-    i = n; const p = figs[n].dataset.in, set = figs.filter(f => f.dataset.in === p);
-    ct.textContent = set.indexOf(figs[n]) + 1 + ' / ' + set.length;
+  let pj = '';
+  const mark = (n, p = figs[n].dataset.in) => {
+    if (n === i && p === pj) return;
+    i = n; pj = p; const set = figs.filter(f => f.dataset.in === p);
+    ct.textContent = Math.max(1, set.indexOf(figs[n]) + 1) + ' / ' + set.length;
+    figs.forEach(f => { f.classList.toggle('lead', f.classList.contains('first') && f.dataset.in === p); f.classList.toggle('act', f.dataset.in === p); });
     lis.forEach(l => { const a = l.firstChild, on = a.getAttribute('href') === p; l.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'true'); info.textContent = a.querySelector('span').textContent; } else a.removeAttribute('aria-current'); });
     bar.setAttribute('aria-valuetext', lis.find(l => l.classList.contains('on')).querySelector('b').textContent + ', ' + ct.textContent);
     figs.slice(Math.max(0, n - 1), n + 5).forEach(f => { f.firstChild.loading = 'eager'; });
@@ -185,8 +187,12 @@ if (gal) {
     let n = 0;
     if (p > .995) n = figs.length - 1;
     else if (gal.clientWidth < figs[0].offsetWidth * 1.7) figs.forEach((f, k) => { if (Math.abs(x(f) - s) < Math.abs(x(figs[n]) - s)) n = k; });
-    else figs.forEach((f, k) => { if (x(f) <= s + p * gal.clientWidth + 1) n = k; });
-    mark(n);
+    else figs.forEach((f, k) => { if (x(f) <= s + 8) n = k; });
+    /* the project changes as soon as its first photograph reaches the middle of the row */
+    let pr = figs[n].dataset.in;
+    if (p > .995) pr = figs[figs.length - 1].dataset.in;
+    else figs.forEach(f => { if (f.classList.contains('first') && x(f) <= s + gal.clientWidth * .5) pr = f.dataset.in; });
+    mark(n, pr);
     if (!gal.classList.contains('free')) bar.value = p * 1000;
     bar.style.setProperty('--p', p * 100 + '%');
   };
@@ -195,7 +201,10 @@ if (gal) {
   const open = () => {
     if (wk.dataset.now === now) return;
     now = wk.dataset.now; if (now === 'all') return;
-    g.halt(); figs = all.filter(f => !f.classList.contains('hide')); i = -1; scrollTo(0, 0);
+    g.halt(); figs = all.filter(f => !f.classList.contains('hide')); i = -1; pj = ''; scrollTo(0, 0);
+    /* a small title over the first photograph of each project: its number and name */
+    const vis = lis.filter(l => !l.classList.contains('hide'));
+    figs.forEach(f => { if (!f.classList.contains('first')) return; const l = vis.find(l => l.firstChild.getAttribute('href') === f.dataset.in); if (l) f.dataset.t = String(vis.indexOf(l) + 1).padStart(2, '0') + '\u2002' + l.querySelector('b').textContent; });
     gal.classList.add('free'); gal.scrollLeft = 0; gal.classList.remove('free'); sync(); g.enter(figs);
   };
   new MutationObserver(open).observe(wk, { attributes: true, attributeFilter: ['data-now'] });
