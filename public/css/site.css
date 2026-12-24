@@ -325,10 +325,10 @@ h1,h2{text-wrap:balance}
 /* about, style of her old site: a few lines of text, a rule, the links in capitals */
 .ab2{padding-top:calc(var(--m)*4.2)}
 .ab2 .ab-cols{align-items:start}
-.ab2 .body h1,.ab2 .body>p{font-family:var(--sw);font-weight:400;font-size:clamp(17px,1.4vw,22px);line-height:1.35;letter-spacing:-.008em;max-width:30em;margin:0 0 1.15em}
+.ab2 .body h1,.ab2 .body>p{font-family:var(--sw);font-weight:400;font-size:clamp(15px,1.1vw,17px);line-height:1.45;letter-spacing:0;max-width:34em;margin:0 0 1.15em}
 .ab2 .lk{list-style:none;margin:2.2em 0 0;padding:12px 0 0;border-top:1px solid var(--ink);max-width:none}
 .ab2 .lk li{padding:5px 0}
-.ab2 .lk a{text-transform:uppercase;font-size:clamp(13.5px,1vw,15.5px);letter-spacing:.01em;color:var(--ink);text-decoration:none;opacity:.85}
+.ab2 .lk a{text-transform:uppercase;font-size:clamp(12.5px,.88vw,14px);letter-spacing:.01em;color:var(--ink);text-decoration:none;opacity:.85}
 .ab2 .lk a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 
 .ab2 .svc{margin-top:64px}
