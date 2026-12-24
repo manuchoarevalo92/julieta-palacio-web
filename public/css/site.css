@@ -384,3 +384,5 @@ h1,h2{text-wrap:balance}
 /* less empty space between the project list and the contact section */
 .ab2 .ab-cols{margin-bottom:clamp(40px,4.5vw,72px)}
 .ab2 + .con{padding-top:clamp(48px,5.5vw,88px)}
+/* cover headline smaller */
+.hero h1{font-size:clamp(21px,2.2vw,32px);line-height:1.12;letter-spacing:-.018em;max-width:19em}
