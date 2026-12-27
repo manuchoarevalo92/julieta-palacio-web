@@ -221,6 +221,9 @@ if (gal) {
     const name = f => { const c = f.querySelector('figcaption'); if (c) return c.textContent; const l = lis.find(l => l.firstChild.getAttribute('href') === f.dataset.in); return l ? l.querySelector('b').textContent : ''; };
     LB.open(figs, k, name, n => { if (n !== k) go(n); });
   });
+  /* where the strip rests between projects: the next one waiting, faded, on the right */
+  let holdT = -1e9;
+  const stops = () => { const w = gal.clientWidth - pad(), v = figs.filter((f, k) => k && f.classList.contains('first')).map(f => x(f) - w * .55); return v; };
   /* the wheel moves the photographs; past the last one, after a pause, it moves the page */
   addEventListener('wheel', e => {
     if (LB.on() || !figs.length) return;
@@ -228,7 +231,13 @@ if (gal) {
     const y = g.px(e), end = y > 0 ? g.at() >= g.max() - 1 : g.at() <= 1;
     if (scrollY > 1 || (end && (y < 0 || e.timeStamp - restT > 260))) return;
     e.preventDefault(); restT = e.timeStamp;
-    if (!end) { wk.classList.add('moved'); g.to(g.at() + y); }
+    /* a short pause where one project ends and the next begins */
+    if (e.timeStamp - holdT < 650) return;
+    if (!end) {
+      const cur = g.at(); let t = cur + y;
+      for (const v of stops()) if (y > 0 ? cur < v - 1 && t >= v : cur > v + 1 && t <= v) { t = v; holdT = e.timeStamp; break; }
+      wk.classList.add('moved'); g.to(t);
+    }
   }, { passive: false });
   bar.addEventListener('input', () => { g.halt(); wk.classList.add('moved'); gal.classList.add('free'); gal.scrollLeft = bar.value / 1000 * g.max(); });
   bar.addEventListener('change', () => { gal.classList.remove('free'); sync(); });
